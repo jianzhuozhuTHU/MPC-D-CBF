@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- Headless version of scene/launch/dynamic.launch + local_planner/launch/local_planner.launch
+     (rviz removed, a monitor node added that ends the launch with a PASS/FAIL verdict). -->
+<launch>
+    <arg name="timeout" default="150"/>
+    <include file="$(find scene)/launch/start.launch">
+        <arg name="world" value="$(find scene)/worlds/world.world" />
+    </include>
+
+    <include file="$(find jackal_description)/launch/description.launch" />
+    <include file="$(find jackal_control)/launch/control.launch">
+        <arg name="enable_ekf" value="false" />
+    </include>
+
+    <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model jackal -param robot_description -x -10 -y 0 -z 1.0" />
+
+    <include file="$(find local_map)/launch/for_simulation.launch" />
+    <include file="$(find scene)/launch/movetest_node.launch" />
+    <node pkg="obs_param" type="obs_kf" output="log" name="obs_kf" />
+    <include file="$(find global_path_publisher)/launch/pub_global_path.launch" />
+
+    <!-- the paper's planner (MPC with discrete-time dynamic CBF constraints) + velocity controller -->
+    <node name="local_planner" pkg="local_planner" type="local_planner.py" output="screen"/>
+    <node name="controller" pkg="local_planner" type="controller.py" output="log"/>
+
+    <node name="demo_monitor" pkg="osrr_demo" type="monitor.py" output="screen" required="true">
+        <param name="timeout" value="$(arg timeout)"/>
+    </node>
+</launch>

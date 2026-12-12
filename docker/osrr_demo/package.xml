@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>osrr_demo</name>
+  <version>0.0.1</version>
+  <description>Headless demo + monitor for the MPC-D-CBF replication (OSRR).</description>
+  <maintainer email="none@example.com">osrr</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>gazebo_msgs</exec_depend>
+</package>
